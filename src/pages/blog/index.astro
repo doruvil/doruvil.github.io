@@ -1,0 +1,80 @@
+
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout title="Articles">
+  <section class="page-heading">
+    <p class="eyebrow">THE KNOWLEDGE BASE</p>
+    <h1>Articles</h1>
+    <p>Ideas, research and practical insights into AI-native software engineering.</p>
+  </section>
+
+  <section class="article-list">
+    {posts.map((post) => (
+      <article>
+        <p class="category">{post.data.category}</p>
+        <h2><a href={`/blog/${post.id}/`}>{post.data.title}</a></h2>
+        <p>{post.data.description}</p>
+        <div class="tags">
+          {post.data.tags.map((tag) => <span>{tag}</span>)}
+        </div>
+      </article>
+    ))}
+  </section>
+</BaseLayout>
+
+<style>
+  .page-heading {
+    padding: 80px 0 45px;
+    border-bottom: 1px solid #292b32;
+  }
+
+  .eyebrow, .category {
+    color: #a5b4fc;
+    font-size: 11px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: clamp(42px, 6vw, 64px);
+    margin: 15px 0;
+    letter-spacing: -0.05em;
+  }
+
+  .page-heading > p:last-child,
+  article > p:not(.category) {
+    color: #a7aab5;
+    line-height: 1.8;
+  }
+
+  article {
+    padding: 30px 0;
+    border-bottom: 1px solid #292b32;
+  }
+
+  h2 {
+    font-size: 25px;
+    margin: 12px 0;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .tags span {
+    color: #b7bac5;
+    background: #20222a;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+</style>

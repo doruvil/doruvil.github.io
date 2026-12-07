@@ -1,0 +1,56 @@
+
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="About">
+  <section class="about">
+    <p class="eyebrow">ABOUT THIS BLOG</p>
+    <h1>Exploring the next era of software engineering.</h1>
+
+    <p>
+      AI-Native Engineering is a technical publication exploring
+      how artificial intelligence is transforming the way we
+      design, build, test and operate software.
+    </p>
+
+    <p>
+      The focus is on practical engineering, architecture,
+      autonomous agents, developer experience and the changing
+      role of software engineers.
+    </p>
+
+    <a href="https://github.com/doruvil">Find me on GitHub ↗</a>
+  </section>
+</BaseLayout>
+
+<style>
+  .about {
+    max-width: 760px;
+    padding: 100px 0;
+  }
+
+  .eyebrow {
+    color: #a5b4fc;
+    font-size: 11px;
+    letter-spacing: 0.13em;
+  }
+
+  h1 {
+    font-size: clamp(40px, 6vw, 64px);
+    line-height: 1.15;
+    letter-spacing: -0.05em;
+  }
+
+  .about p:not(.eyebrow) {
+    color: #a7aab5;
+    font-size: 17px;
+    line-height: 1.9;
+  }
+
+  .about a {
+    display: inline-block;
+    margin-top: 20px;
+    color: #a5b4fc;
+  }
+</style>

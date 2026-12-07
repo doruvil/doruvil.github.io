@@ -1,0 +1,127 @@
+
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCollection, render } from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", ({ data }) => !data.draft);
+
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const date = new Intl.DateTimeFormat("en", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+}).format(post.data.pubDate);
+---
+
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article class="post">
+    <header class="post-header">
+      <a class="back-link" href="/blog/">← All articles</a>
+      <p class="category">{post.data.category}</p>
+      <h1>{post.data.title}</h1>
+      <p class="description">{post.data.description}</p>
+      <time datetime={post.data.pubDate.toISOString()}>{date}</time>
+    </header>
+
+    <div class="post-content">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .post {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .post-header {
+    padding: 75px 0 45px;
+    border-bottom: 1px solid #292b32;
+  }
+
+  .back-link {
+    color: #a5b4fc;
+    font-size: 13px;
+  }
+
+  .category {
+    margin-top: 40px;
+    color: #a5b4fc;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+  }
+
+  h1 {
+    font-size: clamp(38px, 6vw, 60px);
+    line-height: 1.12;
+    letter-spacing: -0.05em;
+  }
+
+  .description {
+    color: #a7aab5;
+    font-size: 18px;
+    line-height: 1.7;
+  }
+
+  time {
+    display: block;
+    margin-top: 25px;
+    color: #858995;
+    font-size: 12px;
+  }
+
+  .post-content {
+    padding: 35px 0;
+    font-size: 17px;
+    line-height: 1.9;
+    color: #d0d2da;
+  }
+
+  .post-content :global(h2),
+  .post-content :global(h3) {
+    margin-top: 45px;
+    color: #f0f0f3;
+    line-height: 1.3;
+  }
+
+  .post-content :global(a) {
+    color: #a5b4fc;
+    text-decoration: underline;
+  }
+
+  .post-content :global(code) {
+    background: #252731;
+    padding: 3px 6px;
+    border-radius: 4px;
+  }
+
+  .post-content :global(pre) {
+    overflow-x: auto;
+    padding: 20px;
+    border-radius: 8px;
+    background: #191b22;
+  }
+
+  .post-content :global(pre code) {
+    padding: 0;
+    background: transparent;
+  }
+
+  .post-content :global(blockquote) {
+    margin-left: 0;
+    padding-left: 20px;
+    border-left: 3px solid #818cf8;
+    color: #a7aab5;
+  }
+</style>
