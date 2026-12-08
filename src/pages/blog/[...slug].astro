@@ -13,115 +13,378 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
 
-const date = new Intl.DateTimeFormat("en", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-}).format(post.data.pubDate);
+const { Content, headings } = await render(post);
+
+const allPosts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const currentIndex = allPosts.findIndex((item) => item.id === post.id);
+const newerPost = currentIndex > 0 ? allPosts[currentIndex - 1] : undefined;
+const olderPost =
+  currentIndex < allPosts.length - 1
+    ? allPosts[currentIndex + 1]
+    : undefined;
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
+const calculateReadingTime = (body: string) => {
+  const words = body.trim().split(/\s+/).length;
+  return Math.max(1, Math.ceil(words / 220));
+};
+
+const readingTime = calculateReadingTime(post.body ?? "");
 ---
 
 <BaseLayout title={post.data.title} description={post.data.description}>
-  <article class="post">
-    <header class="post-header">
+  <article class="article">
+    <header class="article-header">
       <a class="back-link" href="/blog/">← All articles</a>
-      <p class="category">{post.data.category}</p>
+
+      <div class="article-category">{post.data.category}</div>
+
       <h1>{post.data.title}</h1>
-      <p class="description">{post.data.description}</p>
-      <time datetime={post.data.pubDate.toISOString()}>{date}</time>
+
+      <p class="article-description">{post.data.description}</p>
+
+      <div class="article-meta">
+        <time datetime={post.data.pubDate.toISOString()}>
+          {formatDate(post.data.pubDate)}
+        </time>
+        <span>·</span>
+        <span>{readingTime} min read</span>
+      </div>
+
+      {post.data.tags.length > 0 && (
+        <div class="tags">
+          {post.data.tags.map((tag) => <span class="tag">#{tag}</span>)}
+        </div>
+      )}
     </header>
 
-    <div class="post-content">
-      <Content />
+    <div class="article-layout">
+      {headings.length > 0 && (
+        <aside class="table-of-contents">
+          <h2>ON THIS PAGE</h2>
+
+          <nav aria-label="Table of contents">
+            {headings
+              .filter((heading) => heading.depth <= 3)
+              .map((heading) => (
+                <a
+                  href={`#${heading.slug}`}
+                  class:list={[
+                    "toc-link",
+                    { "toc-nested": heading.depth === 3 },
+                  ]}
+                >
+                  {heading.text}
+                </a>
+              ))}
+          </nav>
+        </aside>
+      )}
+
+      <div class="article-body">
+        <Content />
+      </div>
     </div>
+
+    <nav class="post-navigation" aria-label="Article navigation">
+      {newerPost && (
+        <a class="post-nav-card" href={`/blog/${newerPost.id}/`}>
+          <span>← NEWER ARTICLE</span>
+          <strong>{newerPost.data.title}</strong>
+        </a>
+      )}
+
+      {olderPost && (
+        <a class="post-nav-card post-nav-next" href={`/blog/${olderPost.id}/`}>
+          <span>OLDER ARTICLE →</span>
+          <strong>{olderPost.data.title}</strong>
+        </a>
+      )}
+    </nav>
   </article>
 </BaseLayout>
 
 <style>
-  .post {
-    max-width: 780px;
+  .article {
+    max-width: 1000px;
     margin: 0 auto;
   }
 
-  .post-header {
-    padding: 75px 0 45px;
-    border-bottom: 1px solid #292b32;
+  .article-header {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 75px 0 55px;
+    border-bottom: 1px solid var(--color-border);
   }
 
   .back-link {
-    color: #a5b4fc;
-    font-size: 13px;
+    display: inline-block;
+    margin-bottom: 55px;
+    color: var(--color-muted);
+    font-size: 12px;
   }
 
-  .category {
-    margin-top: 40px;
-    color: #a5b4fc;
+  .article-category {
+    color: var(--color-accent);
     font-size: 11px;
-    text-transform: uppercase;
+    font-weight: 700;
     letter-spacing: 0.13em;
+    text-transform: uppercase;
   }
 
-  h1 {
-    font-size: clamp(38px, 6vw, 60px);
+  .article-header h1 {
+    margin: 20px 0;
+    font-size: clamp(36px, 6vw, 58px);
     line-height: 1.12;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.055em;
   }
 
-  .description {
-    color: #a7aab5;
+  .article-description {
+    max-width: 650px;
+    color: var(--color-muted);
     font-size: 18px;
     line-height: 1.7;
   }
 
-  time {
-    display: block;
+  .article-meta {
+    display: flex;
+    gap: 12px;
     margin-top: 25px;
-    color: #858995;
+    color: var(--color-muted);
     font-size: 12px;
   }
 
-  .post-content {
-    padding: 35px 0;
-    font-size: 17px;
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 25px;
+  }
+
+  .tag {
+    padding: 6px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    color: var(--color-muted);
+    font-size: 11px;
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 680px);
+    justify-content: center;
+    gap: 55px;
+    padding-top: 65px;
+  }
+
+  .table-of-contents {
+    align-self: start;
+    position: sticky;
+    top: 35px;
+  }
+
+  .table-of-contents h2 {
+    margin: 0 0 20px;
+    color: var(--color-muted);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+
+  .table-of-contents nav {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .toc-link {
+    color: var(--color-muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .toc-link:hover {
+    color: var(--color-accent);
+  }
+
+  .toc-nested {
+    padding-left: 12px;
+    font-size: 11px;
+  }
+
+  .article-body {
+    min-width: 0;
+    color: #c9cdd7;
+    font-size: 16px;
     line-height: 1.9;
-    color: #d0d2da;
   }
 
-  .post-content :global(h2),
-  .post-content :global(h3) {
-    margin-top: 45px;
-    color: #f0f0f3;
+  .article-body :global(h2) {
+    margin: 55px 0 18px;
+    color: var(--color-text);
+    font-size: 29px;
     line-height: 1.3;
+    letter-spacing: -0.04em;
   }
 
-  .post-content :global(a) {
-    color: #a5b4fc;
+  .article-body :global(h3) {
+    margin: 38px 0 14px;
+    color: var(--color-text);
+    font-size: 21px;
+    line-height: 1.4;
+  }
+
+  .article-body :global(p) {
+    margin: 0 0 24px;
+  }
+
+  .article-body :global(a) {
+    color: var(--color-accent);
     text-decoration: underline;
+    text-underline-offset: 4px;
   }
 
-  .post-content :global(code) {
-    background: #252731;
+  .article-body :global(ul),
+  .article-body :global(ol) {
+    padding-left: 25px;
+    margin: 0 0 25px;
+  }
+
+  .article-body :global(li) {
+    margin-bottom: 9px;
+  }
+
+  .article-body :global(blockquote) {
+    margin: 30px 0;
+    padding: 8px 24px;
+    border-left: 3px solid var(--color-accent-strong);
+    color: var(--color-muted);
+    background: rgba(129, 140, 248, 0.05);
+  }
+
+  .article-body :global(code) {
     padding: 3px 6px;
+    border: 1px solid var(--color-border);
     border-radius: 4px;
+    background: #171b25;
+    color: #c7d2fe;
+    font-size: 0.88em;
   }
 
-  .post-content :global(pre) {
+  .article-body :global(pre) {
     overflow-x: auto;
-    padding: 20px;
+    margin: 28px 0;
+    padding: 22px;
+    border: 1px solid var(--color-border);
     border-radius: 8px;
-    background: #191b22;
+    background: #10131b;
+    line-height: 1.7;
   }
 
-  .post-content :global(pre code) {
+  .article-body :global(pre code) {
     padding: 0;
-    background: transparent;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 13px;
   }
 
-  .post-content :global(blockquote) {
-    margin-left: 0;
-    padding-left: 20px;
-    border-left: 3px solid #818cf8;
-    color: #a7aab5;
+  .article-body :global(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+
+  .article-body :global(hr) {
+    margin: 45px 0;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .post-navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    max-width: 930px;
+    margin: 90px auto 0;
+    padding-top: 30px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .post-nav-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+  }
+
+  .post-nav-card span {
+    color: var(--color-accent);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  .post-nav-card strong {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .post-nav-next {
+    text-align: right;
+  }
+
+  @media (max-width: 850px) {
+    .article-layout {
+      grid-template-columns: 1fr;
+      gap: 35px;
+    }
+
+    .table-of-contents {
+      position: static;
+      padding: 20px;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      background: var(--color-surface);
+    }
+
+    .table-of-contents nav {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .article-header {
+      padding: 50px 0 40px;
+    }
+
+    .back-link {
+      margin-bottom: 35px;
+    }
+
+    .article-description {
+      font-size: 16px;
+    }
+
+    .post-navigation {
+      grid-template-columns: 1fr;
+      margin-top: 60px;
+    }
+
+    .post-nav-next {
+      text-align: left;
+    }
   }
 </style>
