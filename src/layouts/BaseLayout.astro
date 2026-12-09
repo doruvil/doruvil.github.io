@@ -2,11 +2,19 @@
 interface Props {
   title: string;
   description?: string;
+  type?: "website" | "article";
+  publishedTime?: string;
+  modifiedTime?: string;
+  section?: string;
 }
 
 const {
   title,
   description = "Exploring AI-native software engineering, architecture and the future of software development.",
+  type = "website",
+  publishedTime,
+  modifiedTime,
+  section,
 } = Astro.props;
 
 const siteName = "AI-Native Engineering";
@@ -30,11 +38,24 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
       href="/rss.xml"
     />
     <!-- Open Graph: Facebook, LinkedIn and other social platforms -->
-    <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL.toString()} />
+
+    <meta property="og:type" content={type} />
+
+    {type === "article" && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+
+    {type === "article" && modifiedTime && (
+      <meta property="article:modified_time" content={modifiedTime} />
+    )}
+
+    {type === "article" && section && (
+      <meta property="article:section" content={section} />
+    )}
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary" />

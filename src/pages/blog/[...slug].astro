@@ -39,6 +39,12 @@ const calculateReadingTime = (body: string) => {
 };
 
 const readingTime = calculateReadingTime(post.body ?? "");
+
+const publishedTime = post.data.pubDate.toISOString();
+
+const modifiedTime = (
+  post.data.updatedDate ?? post.data.pubDate
+).toISOString();
 ---
 
 <BaseLayout title={post.data.title} description={post.data.description}>
