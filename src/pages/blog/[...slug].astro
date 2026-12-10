@@ -47,7 +47,16 @@ const modifiedTime = (
 ).toISOString();
 ---
 
-<BaseLayout title={post.data.title} description={post.data.description}>
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  publishedTime={publishedTime}
+  modifiedTime={modifiedTime}
+  section={post.data.category}
+  ogImage={post.data.heroImage}
+  ogImageAlt={post.data.title}
+>
   <article class="article">
     <header class="article-header">
       <a class="back-link" href="/blog/">← All articles</a>

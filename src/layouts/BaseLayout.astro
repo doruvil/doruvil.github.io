@@ -6,6 +6,8 @@ interface Props {
   publishedTime?: string;
   modifiedTime?: string;
   section?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
 }
 
 const {
@@ -15,11 +17,17 @@ const {
   publishedTime,
   modifiedTime,
   section,
+  ogImage = "/images/og-default.png",
+  ogImageAlt = "AI-Native Engineering — AI and software engineering",
 } = Astro.props;
 
 const siteName = "AI-Native Engineering";
 const pageTitle = `${title} | ${siteName}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+const socialImageURL = new URL(
+  ogImage,
+  Astro.site ?? Astro.url
+);
 ---
 
 <!doctype html>
@@ -42,6 +50,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL.toString()} />
+    <meta property="og:image" content={socialImageURL.toString()} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
 
     <meta property="og:type" content={type} />
 
@@ -58,9 +70,12 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
     )}
 
     <!-- Twitter / X -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImageURL.toString()} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    
   </head>
 
   <body>

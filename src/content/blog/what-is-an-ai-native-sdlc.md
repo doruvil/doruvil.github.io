@@ -10,6 +10,7 @@ tags:
   - SDLC
   - Agentic AI
 draft: false
+heroImage: "/images/ai-native-sdlc.png"
 ---
 
 # What Is an AI-Native SDLC?
