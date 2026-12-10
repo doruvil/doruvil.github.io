@@ -65,6 +65,9 @@ const modifiedTime = (
       <div class="article-category">{post.data.category}</div>
 
       <h1>{post.data.title}</h1>
+      <p class="article-author">
+          By <span>{post.data.author}</span>
+      </p>
 
       <p class="article-description">{post.data.description}</p>
 
@@ -402,5 +405,16 @@ const modifiedTime = (
     .post-nav-next {
       text-align: left;
     }
+  }
+
+  .article-author {
+    margin-top: 1rem;
+    color: var(--color-muted, #a1a1aa);
+    font-size: 0.9rem;
+  }
+
+  .article-author span {
+    color: var(--color-text, #ffffff);
+    font-weight: 600;
   }
 </style>
