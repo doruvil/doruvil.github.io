@@ -30,6 +30,37 @@ const socialImageURL = new URL(
   ogImage,
   Astro.site ?? Astro.url
 );
+
+const structuredData =
+  type === "article"
+    ? {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: title,
+        description,
+        author: author
+          ? {
+              "@type": "Person",
+              name: author,
+            }
+          : undefined,
+        datePublished: publishedTime,
+        dateModified: modifiedTime ?? publishedTime,
+        image: socialImageURL.toString(),
+        mainEntityOfPage: canonicalURL.toString(),
+        articleSection: section,
+        publisher: {
+          "@type": "Organization",
+          name: siteName,
+          url: Astro.site?.toString(),
+        },
+      }
+    : undefined;
+
+const structuredDataJSON = structuredData
+  ? JSON.stringify(structuredData).replace(/</g, "\\u003C")
+  : undefined;
+
 ---
 
 <!doctype html>
@@ -80,6 +111,12 @@ const socialImageURL = new URL(
 
     {type === "article" && author && (
       <meta property="article:author" content={author} />
+    )}
+    {structuredDataJSON && (
+      <script
+        type="application/ld+json"
+        set:html={structuredDataJSON}
+      />
     )}
     
   </head>
