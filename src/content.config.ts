@@ -18,6 +18,7 @@ const blog = defineCollection({
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
     heroImage: z.string().optional(),
+    author: z.string().default("AI-Native Engineering"),
   }),
 });
 

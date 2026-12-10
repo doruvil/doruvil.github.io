@@ -11,6 +11,7 @@ tags:
   - Agentic AI
 draft: false
 heroImage: "/images/ai-native-sdlc.png"
+author: "Dumitru Vilceanu"
 ---
 
 # What Is an AI-Native SDLC?

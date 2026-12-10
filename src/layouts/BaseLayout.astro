@@ -8,6 +8,7 @@ interface Props {
   section?: string;
   ogImage?: string;
   ogImageAlt?: string;
+  author?: string;
 }
 
 const {
@@ -19,6 +20,7 @@ const {
   section,
   ogImage = "/images/og-default.png",
   ogImageAlt = "AI-Native Engineering — AI and software engineering",
+  author,
 } = Astro.props;
 
 const siteName = "AI-Native Engineering";
@@ -75,6 +77,10 @@ const socialImageURL = new URL(
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImageURL.toString()} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    {type === "article" && author && (
+      <meta property="article:author" content={author} />
+    )}
     
   </head>
 
