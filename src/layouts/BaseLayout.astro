@@ -66,6 +66,39 @@ const structuredDataJSON = structuredData
 <!doctype html>
 <html lang="en">
   <head>
+  <!-- Google Consent Mode v2: default consent -->
+  <script is:inline data-cookieconsent="ignore">
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      window.dataLayer.push(arguments);
+    }
+
+    gtag("consent", "default", {
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+      analytics_storage: "denied",
+      functionality_storage: "denied",
+      personalization_storage: "denied",
+      security_storage: "granted",
+      wait_for_update: 500,
+    });
+
+    gtag("set", "ads_data_redaction", true);
+    gtag("set", "url_passthrough", false);
+  </script>
+
+  <!-- Cookiebot CMP -->
+  <script
+    id="Cookiebot"
+    src="https://consent.cookiebot.com/uc.js"
+    data-cbid="b0831a33-8d28-4f72-8c36-656456a01184"
+    data-blockingmode="auto"
+    type="text/javascript"
+  ></script>
+
+  <!-- Keep your existing head content below -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
