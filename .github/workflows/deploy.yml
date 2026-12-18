@@ -14,10 +14,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout your repository using git
+      - name: Checkout repository
         uses: actions/checkout@v7
+
       - name: Install, build, and upload your site
         uses: withastro/action@v6
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -28,3 +30,85 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit sitemap URLs to IndexNow
+        env:
+          INDEXNOW_API_KEY: ${{ secrets.INDEXNOW_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.request
+          import xml.etree.ElementTree as ET
+
+          HOST = "doruvil.github.io"
+          SITEMAP_URL = "https://doruvil.github.io/sitemap-index.xml"
+          API_URL = "https://api.indexnow.org/indexnow"
+          KEY = os.environ["INDEXNOW_API_KEY"]
+
+          def fetch_xml(url):
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  return ET.fromstring(response.read())
+
+          def local_name(tag):
+              return tag.rsplit("}", 1)[-1]
+
+          def collect_urls(sitemap_url):
+              root = fetch_xml(sitemap_url)
+              urls = []
+
+              if local_name(root.tag) == "sitemapindex":
+                  for sitemap in root:
+                      for element in sitemap:
+                          if local_name(element.tag) == "loc":
+                              urls.extend(collect_urls(element.text.strip()))
+
+              elif local_name(root.tag) == "urlset":
+                  for entry in root:
+                      for element in entry:
+                          if local_name(element.tag) == "loc":
+                              urls.append(element.text.strip())
+
+              return urls
+
+          urls = sorted(set(collect_urls(SITEMAP_URL)))
+
+          if not urls:
+              raise SystemExit("IndexNow: no URLs found in sitemap.")
+
+          print(f"IndexNow: submitting {len(urls)} URLs.")
+
+          for start in range(0, len(urls), 10000):
+              batch = urls[start:start + 10000]
+
+              payload = {
+                  "host": HOST,
+                  "key": KEY,
+                  "keyLocation": f"https://{HOST}/{KEY}.txt",
+                  "urlList": batch
+              }
+
+              request = urllib.request.Request(
+                  API_URL,
+                  data=json.dumps(payload).encode("utf-8"),
+                  headers={
+                      "Content-Type": "application/json; charset=utf-8"
+                  },
+                  method="POST"
+              )
+
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      print(
+                          f"IndexNow response: HTTP {response.status} "
+                          f"for {len(batch)} URLs."
+                      )
+              except Exception as error:
+                  raise SystemExit(f"IndexNow submission failed: {error}")
+
+          print("IndexNow submission completed.")
+          PY
