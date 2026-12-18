@@ -98,6 +98,28 @@ const structuredDataJSON = structuredData
     type="text/javascript"
   ></script>
 
+
+  <!-- Google Analytics 4 - blocked until Statistics consent -->
+  <script
+    type="text/plain"
+    data-cookieconsent="statistics"
+    async
+    src="https://www.googletagmanager.com/gtag/js?id=G-M3DT14XD1M"
+  ></script>
+
+  <script type="text/plain" data-cookieconsent="statistics">
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      window.dataLayer.push(arguments);
+    }
+
+    gtag("js", new Date());
+
+    gtag("config", "G-M3DT14XD1M");
+  </script>
+
+
   <!-- Keep your existing head content below -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
