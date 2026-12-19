@@ -84,33 +84,65 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       </p>
     </section>
 
+    
     <section>
       <h2>4. Cookiebot – Consent Management</h2>
+
       <p>
         This website uses Cookiebot, a consent management platform
-        provided by Usercentrics A/S, to manage visitor preferences for
-        cookies and similar technologies.
+        provided by Usercentrics A/S, to manage visitor preferences
+        for cookies and similar technologies.
       </p>
+
       <p>
-        Cookiebot displays the consent banner, stores your selected
-        preferences and helps ensure that optional services are not
+        Cookiebot displays the consent banner and helps ensure that
+        optional services, including Google Analytics, are not
         activated before the required consent is given.
       </p>
+
       <p>
-        When you submit your preferences, information such as your
-        anonymized IP address, browser user agent, consent timestamp,
-        website URL and consent choices may be processed to document
-        and manage your consent.
+        When the consent banner is requested, Cookiebot processes
+        information such as the website URL, browser language,
+        browser user agent and IP address to display the appropriate
+        consent banner. Cookiebot states that this information is
+        not retained after this initial processing.
       </p>
+
       <p>
-        The processing of consent information is necessary to manage
-        and demonstrate consent. The strictly necessary technologies
-        used to remember your preferences are not used for advertising.
+        When you submit your consent preferences, Cookiebot processes
+        information necessary to document your choice. This includes
+        your consent state, the website URL, browser user agent and
+        a unique consent identifier. Consent records are stored by
+        Cookiebot for documentation purposes.
       </p>
+
+      <p>
+        Cookiebot stores your consent identifier and consent state
+        in a first-party cookie named
+        <code>CookieConsent</code>, allowing the website to remember
+        your preferences on subsequent visits.
+      </p>
+
+      <p>
+        According to Cookiebot's current terms, consent records are
+        retained for 12 months before being deleted from its consent
+        log and subsequently used only in aggregated, anonymized form.
+      </p>
+
+      <p>
+        You can change or withdraw your consent at any time using
+        the Cookie Settings link or the Cookie Declaration on this
+        website.
+      </p>
+
       <p>
         Further information:
         <a href="https://www.cookiebot.com/en/privacy-policy/">
           Cookiebot Privacy Policy
+        </a>
+        and
+        <a href="https://support.cookiebot.com/hc/en-us/articles/14455846346652-Data-processed-when-using-Cookiebot-CMP">
+          Cookiebot data processing information
         </a>.
       </p>
     </section>
