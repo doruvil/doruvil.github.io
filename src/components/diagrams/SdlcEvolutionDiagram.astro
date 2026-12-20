@@ -140,18 +140,15 @@
 
 <style>
   .sdlc-evolution {
-    margin: 2.5rem 0;
-    padding: 1rem;
-    background: #13151b;
-    border: 1px solid #292d38;
-    border-radius: 14px;
+    width: 100%;
+    max-width: 100%;
     overflow-x: auto;
   }
 
   .sdlc-evolution svg {
     display: block;
     width: 100%;
-    min-width: 760px;
+    min-width: 0;
     height: auto;
   }
 
@@ -164,8 +161,8 @@
   }
 
   @media (max-width: 600px) {
-    .sdlc-evolution {
-      padding: 0.5rem;
+    .sdlc-evolution svg {
+      min-width: 760px;
     }
   }
 

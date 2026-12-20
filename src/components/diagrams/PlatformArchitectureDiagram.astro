@@ -116,18 +116,15 @@
 
 <style>
   .platform-architecture {
-    margin: 2.5rem 0;
-    padding: 1rem;
-    background: #13151b;
-    border: 1px solid #292d38;
-    border-radius: 14px;
+    width: 100%;
+    max-width: 100%;
     overflow-x: auto;
   }
 
   .platform-architecture svg {
     display: block;
     width: 100%;
-    min-width: 760px;
+    min-width: 0;
     height: auto;
   }
 
@@ -139,9 +136,9 @@
     text-align: center;
   }
 
-  @media (max-width: 600px) {
-    .platform-architecture {
-      padding: 0.4rem;
+    @media (max-width: 600px) {
+    .sdlc-evolution svg {
+      min-width: 760px;
     }
   }
 
