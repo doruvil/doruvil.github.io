@@ -14,6 +14,9 @@ heroImage: "/images/ai-native-sdlc.png"
 author: "Dumitru Vilceanu"
 ---
 
+import SdlcEvolutionDiagram from "../../components/diagrams/SdlcEvolutionDiagram.astro";
+import PlatformArchitectureDiagram from "../../components/diagrams/PlatformArchitectureDiagram.astro";
+
 # What Is an AI-Native SDLC?
 
 Artificial intelligence is changing how software is designed, developed, tested, delivered and maintained. AI coding assistants have already become part of everyday engineering workflows, helping developers write code, explain unfamiliar systems and automate repetitive tasks.
@@ -33,6 +36,8 @@ This article explores the principles, architecture, workflows and practical impl
 ## 1. Understanding the Evolution of Software Development
 
 To understand an AI-native SDLC, it helps to distinguish three stages in the evolution of software development.
+
+<SdlcEvolutionDiagram />
 
 ### Traditional SDLC
 
@@ -164,6 +169,8 @@ Higher-risk activities, such as modifying infrastructure, changing security poli
 An AI-native SDLC requires an architecture that connects AI models, agents, engineering tools, knowledge sources and existing development infrastructure.
 
 A useful conceptual architecture consists of six layers.
+
+<PlatformArchitectureDiagram />
 
 ### 3.1 User and Experience Layer
 
